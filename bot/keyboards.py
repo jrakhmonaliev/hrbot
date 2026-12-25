@@ -118,6 +118,7 @@ def admin_main_keyboard(
     current_mode: str = "modern",
     webapp_url: str | None = None,
     is_super: bool = True,
+    is_owner: bool = False,
 ) -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
     if webapp_url:
@@ -138,6 +139,12 @@ def admin_main_keyboard(
             InlineKeyboardButton(text="Filial bo'yicha", callback_data="admin:branches"),
             InlineKeyboardButton(text="Excel eksport (.xlsx)", callback_data="admin:export:all"),
         )
+    else:
+        builder.row(
+            InlineKeyboardButton(text="Excel eksport (.xlsx)", callback_data="admin:export:all"),
+        )
+
+    if is_owner:
         builder.row(
             InlineKeyboardButton(text="HR ruxsatlari (Filiallar)", callback_data="admin:hr_access"),
         )
@@ -149,10 +156,6 @@ def admin_main_keyboard(
         )
         builder.row(
             InlineKeyboardButton(text=toggle_label, callback_data=f"admin:quick_mode:{next_mode}")
-        )
-    else:
-        builder.row(
-            InlineKeyboardButton(text="Excel eksport (.xlsx)", callback_data="admin:export:all"),
         )
     return builder.as_markup()
 

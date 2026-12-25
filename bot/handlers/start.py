@@ -70,21 +70,23 @@ async def cmd_start(
             access = HRAccess(
                 is_hr=True,
                 is_super=is_super,
+                is_owner=False,
                 branch_id=None if is_super else invite["branch_id"],
             )
             await sync_user_commands(bot, message.from_user.id, access)
             branch = get_branch(invite["branch_id"])
-            scope_label = "Barcha filiallar (Super HR)" if is_super else (branch.name_uz if branch else invite["branch_id"])
+            scope_label = "Barcha filiallar (HR)" if is_super else (branch.name_uz if branch else invite["branch_id"])
             mode = await db.get_setting("application_mode", settings.default_application_mode)
             await message.answer(
                 "<b>HR ruxsati faollashtirildi</b>\n"
                 "────────────────────\n\n"
                 f"<b>Biriktirilgan filial:</b> {scope_label}\n\n"
-                "Endi siz /admin buyrug'i orqali faqat o'z filialingiz arizalarini ko'rishingiz va boshqarishingiz mumkin.",
+                "Endi siz /admin buyrug'i orqali arizalarni ko'rishingiz va boshqarishingiz mumkin.",
                 reply_markup=admin_main_keyboard(
                     current_mode=mode,
                     webapp_url=settings.webapp_url or None,
                     is_super=is_super,
+                    is_owner=False,
                 ),
             )
             return

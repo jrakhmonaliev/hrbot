@@ -75,9 +75,9 @@ async def cmd_chatid(message: Message) -> None:
 
 @router.message(Command("mode"))
 async def cmd_mode(message: Message, db: Database, settings: Settings) -> None:
-    """Instant 1-command toggle for Super Admins: /mode flips Mini App <-> Chat immediately."""
+    """Instant 1-command toggle for Owner only: /mode flips Mini App <-> Chat immediately."""
     access = await get_hr_access(message.from_user.id, db, settings)
-    if not access.is_super:
+    if not access.is_owner:
         return
 
     current = await db.get_setting("application_mode", settings.default_application_mode)
@@ -110,7 +110,9 @@ async def cmd_admin(message: Message, db: Database, settings: Settings) -> None:
     text, mode = await _render_admin_menu(db, settings, access)
     await message.answer(
         text,
-        reply_markup=admin_main_keyboard(mode, settings.webapp_url or None, is_super=access.is_super),
+        reply_markup=admin_main_keyboard(
+            mode, settings.webapp_url or None, is_super=access.is_super, is_owner=access.is_owner
+        ),
     )
 
 
@@ -123,7 +125,9 @@ async def cb_admin_menu(callback: CallbackQuery, db: Database, settings: Setting
     text, mode = await _render_admin_menu(db, settings, access)
     await callback.message.edit_text(
         text,
-        reply_markup=admin_main_keyboard(mode, settings.webapp_url or None, is_super=access.is_super),
+        reply_markup=admin_main_keyboard(
+            mode, settings.webapp_url or None, is_super=access.is_super, is_owner=access.is_owner
+        ),
     )
     await callback.answer()
 
@@ -131,7 +135,7 @@ async def cb_admin_menu(callback: CallbackQuery, db: Database, settings: Setting
 @router.callback_query(F.data == "admin:hr_access")
 async def cb_admin_hr_access(callback: CallbackQuery, db: Database, settings: Settings) -> None:
     access = await get_hr_access(callback.from_user.id, db, settings)
-    if not access.is_super:
+    if not access.is_owner:
         await callback.answer(t("uz", "admin_denied"), show_alert=True)
         return
 
@@ -167,7 +171,7 @@ async def cb_admin_create_invite(
     settings: Settings,
 ) -> None:
     access = await get_hr_access(callback.from_user.id, db, settings)
-    if not access.is_super:
+    if not access.is_owner:
         await callback.answer(t("uz", "admin_denied"), show_alert=True)
         return
 
@@ -203,7 +207,7 @@ async def cb_admin_revoke_hr(
     settings: Settings,
 ) -> None:
     access = await get_hr_access(callback.from_user.id, db, settings)
-    if not access.is_super:
+    if not access.is_owner:
         await callback.answer(t("uz", "admin_denied"), show_alert=True)
         return
 
@@ -222,7 +226,7 @@ async def cb_admin_revoke_hr(
 @router.callback_query(F.data == "admin:mode")
 async def cb_admin_mode(callback: CallbackQuery, db: Database, settings: Settings) -> None:
     access = await get_hr_access(callback.from_user.id, db, settings)
-    if not access.is_super:
+    if not access.is_owner:
         await callback.answer(t("uz", "admin_denied"), show_alert=True)
         return
     mode = await db.get_setting("application_mode", settings.default_application_mode)
@@ -245,7 +249,7 @@ async def cb_admin_mode(callback: CallbackQuery, db: Database, settings: Setting
 @router.callback_query(F.data.startswith("admin:quick_mode:"))
 async def cb_admin_quick_mode(callback: CallbackQuery, db: Database, settings: Settings) -> None:
     access = await get_hr_access(callback.from_user.id, db, settings)
-    if not access.is_super:
+    if not access.is_owner:
         await callback.answer(t("uz", "admin_denied"), show_alert=True)
         return
     new_mode = callback.data.split(":")[2]
@@ -255,7 +259,7 @@ async def cb_admin_quick_mode(callback: CallbackQuery, db: Database, settings: S
     await db.set_setting("application_mode", new_mode)
     try:
         await callback.message.edit_reply_markup(
-            reply_markup=admin_main_keyboard(new_mode, settings.webapp_url or None, is_super=True)
+            reply_markup=admin_main_keyboard(new_mode, settings.webapp_url or None, is_super=True, is_owner=True)
         )
     except TelegramBadRequest:
         pass
@@ -265,7 +269,7 @@ async def cb_admin_quick_mode(callback: CallbackQuery, db: Database, settings: S
 @router.callback_query(F.data.startswith("admin:set_mode:"))
 async def cb_admin_set_mode(callback: CallbackQuery, db: Database, settings: Settings) -> None:
     access = await get_hr_access(callback.from_user.id, db, settings)
-    if not access.is_super:
+    if not access.is_owner:
         await callback.answer(t("uz", "admin_denied"), show_alert=True)
         return
     new_mode = callback.data.split(":")[2]
@@ -314,7 +318,9 @@ async def cb_admin_stats(callback: CallbackQuery, db: Database, settings: Settin
 
     await callback.message.edit_text(
         "\n".join(lines),
-        reply_markup=admin_main_keyboard(mode, settings.webapp_url or None, is_super=access.is_super),
+        reply_markup=admin_main_keyboard(
+            mode, settings.webapp_url or None, is_super=access.is_super, is_owner=access.is_owner
+        ),
     )
     await callback.answer()
 

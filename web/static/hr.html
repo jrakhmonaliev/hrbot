@@ -453,7 +453,7 @@
       const stats = await (await api("/api/hr/stats")).json();
       isSuperAdmin = !!stats.is_super;
       lockedBranchId = stats.branch_id || null;
-      document.getElementById("modeSwitchWrap").classList.toggle("hidden", !isSuperAdmin);
+      document.getElementById("modeSwitchWrap").classList.toggle("hidden", !stats.is_owner);
       document.getElementById("topbarTitle").textContent = stats.branch_name ? `HR · ${stats.branch_name}` : "HR Panel";
       document.getElementById("branchPills").classList.toggle("hidden", !!lockedBranchId);
 

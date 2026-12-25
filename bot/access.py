@@ -31,8 +31,9 @@ SUPER_ADMIN_COMMANDS = [
 @dataclass(frozen=True)
 class HRAccess:
     is_hr: bool
-    is_super: bool
-    branch_id: str | None  # None means all branches (super admin)
+    is_super: bool  # Can view all 5 branches
+    is_owner: bool = False  # Only env HR_ADMIN_IDS: can manage HR invites & switch bot mode
+    branch_id: str | None = None  # None means all branches
 
     def can_access_branch(self, branch_id: str) -> bool:
         if not self.is_hr:
@@ -44,22 +45,22 @@ class HRAccess:
 
 async def get_hr_access(user_id: int, db: Database, settings: Settings) -> HRAccess:
     if settings.is_admin(user_id):
-        return HRAccess(is_hr=True, is_super=True, branch_id=None)
+        return HRAccess(is_hr=True, is_super=True, is_owner=True, branch_id=None)
 
     member = await db.get_hr_member(user_id)
     if member:
         if member["branch_id"] == "all":
-            return HRAccess(is_hr=True, is_super=True, branch_id=None)
-        return HRAccess(is_hr=True, is_super=False, branch_id=member["branch_id"])
+            return HRAccess(is_hr=True, is_super=True, is_owner=False, branch_id=None)
+        return HRAccess(is_hr=True, is_super=False, is_owner=False, branch_id=member["branch_id"])
 
-    return HRAccess(is_hr=False, is_super=False, branch_id=None)
+    return HRAccess(is_hr=False, is_super=False, is_owner=False, branch_id=None)
 
 
 async def sync_user_commands(bot: Bot, user_id: int, access: HRAccess) -> None:
     """Apply private per-chat Telegram commands so only HR accounts see /admin."""
     try:
         scope = BotCommandScopeChat(chat_id=user_id)
-        if access.is_super:
+        if access.is_owner:
             await bot.set_my_commands(SUPER_ADMIN_COMMANDS, scope=scope)
         elif access.is_hr:
             await bot.set_my_commands(BRANCH_HR_COMMANDS, scope=scope)
@@ -74,13 +75,23 @@ async def sync_all_bot_commands(bot: Bot, db: Database, settings: Settings) -> N
     await bot.set_my_commands(PUBLIC_COMMANDS, scope=BotCommandScopeDefault())
 
     for admin_id in settings.hr_admin_ids:
-        await sync_user_commands(bot, admin_id, HRAccess(is_hr=True, is_super=True, branch_id=None))
+        await sync_user_commands(
+            bot,
+            admin_id,
+            HRAccess(is_hr=True, is_super=True, is_owner=True, branch_id=None),
+        )
 
     for member in await db.list_hr_members():
         uid = int(member["user_id"])
-        is_super = member["branch_id"] == "all" or settings.is_admin(uid)
+        is_owner = settings.is_admin(uid)
+        is_super = is_owner or member["branch_id"] == "all"
         await sync_user_commands(
             bot,
             uid,
-            HRAccess(is_hr=True, is_super=is_super, branch_id=None if is_super else member["branch_id"]),
+            HRAccess(
+                is_hr=True,
+                is_super=is_super,
+                is_owner=is_owner,
+                branch_id=None if is_super else member["branch_id"],
+            ),
         )

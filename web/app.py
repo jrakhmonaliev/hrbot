@@ -58,13 +58,14 @@ class ModePayload(BaseModel):
 @dataclass(frozen=True)
 class HRSession:
     is_super: bool
+    is_owner: bool
     branch_id: str | None
     reviewer: str
 
 
 def _sign_session(session: HRSession, secret: str) -> str:
     payload = json.dumps(
-        {"s": session.is_super, "b": session.branch_id, "r": session.reviewer},
+        {"s": session.is_super, "o": session.is_owner, "b": session.branch_id, "r": session.reviewer},
         separators=(",", ":"),
     ).encode("utf-8")
     b64 = base64.urlsafe_b64encode(payload).decode("ascii")
@@ -83,6 +84,7 @@ def _verify_session(token: str, secret: str) -> HRSession | None:
         data = json.loads(base64.urlsafe_b64decode(b64.encode("ascii")).decode("utf-8"))
         return HRSession(
             is_super=bool(data.get("s")),
+            is_owner=bool(data.get("o")),
             branch_id=data.get("b"),
             reviewer=str(data.get("r") or "HR"),
         )
@@ -291,18 +293,19 @@ def create_web_app(
     async def hr_login(payload: LoginPayload) -> dict[str, Any]:
         if not hmac.compare_digest(payload.password, settings.hr_dashboard_password):
             raise HTTPException(status_code=401, detail="Invalid password")
-        session = HRSession(is_super=True, branch_id=None, reviewer="HR Web")
+        session = HRSession(is_super=True, is_owner=True, branch_id=None, reviewer="HR Web")
         return {
             "ok": True,
             "token": _sign_session(session, signing_secret),
             "reviewer": session.reviewer,
             "is_super": True,
+            "is_owner": True,
             "branch_id": None,
         }
 
     @app.post("/api/hr/telegram-auth")
     async def hr_telegram_auth(payload: TelegramAuthPayload) -> dict[str, Any]:
-        """Auto-authenticate Super Admins and Branch HRs inside Telegram Mini App."""
+        """Auto-authenticate Owner, All-Branch HRs, and Branch HRs inside Telegram Mini App."""
         user = verify_telegram_init_data(payload.init_data, settings.bot_token)
         if not user:
             raise HTTPException(status_code=401, detail="Invalid Telegram initData")
@@ -314,6 +317,7 @@ def create_web_app(
         reviewer = f"@{user['username']}" if user.get("username") else (user.get("first_name") or str(user_id))
         session = HRSession(
             is_super=access.is_super,
+            is_owner=access.is_owner,
             branch_id=access.branch_id,
             reviewer=reviewer,
         )
@@ -322,6 +326,7 @@ def create_web_app(
             "token": _sign_session(session, signing_secret),
             "reviewer": reviewer,
             "is_super": session.is_super,
+            "is_owner": session.is_owner,
             "branch_id": session.branch_id,
         }
 
@@ -334,6 +339,7 @@ def create_web_app(
             **stats,
             "application_mode": mode,
             "is_super": session.is_super,
+            "is_owner": session.is_owner,
             "branch_id": session.branch_id,
             "branch_name": branch.short_uz if branch else None,
         }
@@ -430,8 +436,8 @@ def create_web_app(
         payload: ModePayload,
         session: HRSession = Depends(require_hr_session),
     ) -> dict[str, Any]:
-        if not session.is_super:
-            raise HTTPException(status_code=403, detail="Super Admin only")
+        if not session.is_owner:
+            raise HTTPException(status_code=403, detail="Owner only")
         if payload.mode not in ("modern", "traditional"):
             raise HTTPException(status_code=400, detail="Mode must be modern or traditional")
         await db.set_setting("application_mode", payload.mode)
