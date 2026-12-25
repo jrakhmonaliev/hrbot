@@ -100,6 +100,69 @@ async def cmd_mode(message: Message, db: Database, settings: Settings) -> None:
     await message.answer(f"Rejim o'zgartirildi: <b>{t('uz', f'mode_{chosen}')}</b>")
 
 
+@router.message(Command("access"))
+async def cmd_access(
+    message: Message,
+    bot: Bot,
+    db: Database,
+    settings: Settings,
+) -> None:
+    """Owner-only 1-command access manager:
+    /access                  -> open HR access menu
+    /access <user_id>        -> grant full Manager/Admin access
+    /access remove <user_id> -> revoke access
+    """
+    access = await get_hr_access(message.from_user.id, db, settings)
+    if not access.is_owner:
+        return
+
+    parts = (message.text or "").strip().split()
+    if len(parts) == 2 and parts[1].isdigit():
+        target_id = int(parts[1])
+        await db.add_hr_member(
+            user_id=target_id,
+            branch_id="owner",
+            full_name=f"Admin {target_id}",
+            added_by=message.from_user.id,
+        )
+        await sync_user_commands(
+            bot,
+            target_id,
+            HRAccess(is_hr=True, is_super=True, is_owner=True, branch_id=None),
+        )
+        await message.answer(
+            f"<b>To'liq Admin ruxsati berildi</b>\n"
+            f"User ID: <code>{target_id}</code>\n\n"
+            "Endi bu foydalanuvchi /admin, /mode va /access buyruqlaridan foydalana oladi."
+        )
+        return
+
+    if len(parts) == 3 and parts[1].lower() in ("remove", "del", "revoke") and parts[2].isdigit():
+        target_id = int(parts[2])
+        if settings.is_admin(target_id):
+            await message.answer("Asosiy egasini (HR_ADMIN_IDS) bot orqali o'chirib bo'lmaydi.")
+            return
+        await db.remove_hr_member(target_id)
+        await sync_user_commands(
+            bot,
+            target_id,
+            HRAccess(is_hr=False, is_super=False, is_owner=False, branch_id=None),
+        )
+        await message.answer(f"Ruxsat bekor qilindi: <code>{target_id}</code>")
+        return
+
+    members = await db.list_hr_members()
+    lines = [
+        "<b>HR RUXSATLARI</b>",
+        "────────────────────\n",
+        "<b>Tezkor buyruqlar:</b>",
+        "• <code>/access 123456789</code> — to'liq Admin qilish",
+        "• <code>/access remove 123456789</code> — ruxsatni o'chirish\n",
+        "Yoki filial HR lari uchun quyidan 1 martalik havola yarating:",
+    ]
+    await message.answer("\n".join(lines), reply_markup=admin_hr_access_keyboard(members))
+
+
 @router.message(Command("admin"))
 async def cmd_admin(message: Message, db: Database, settings: Settings) -> None:
     access = await get_hr_access(message.from_user.id, db, settings)

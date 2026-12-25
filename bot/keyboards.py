@@ -178,7 +178,12 @@ def admin_hr_access_keyboard(members: list[dict]) -> InlineKeyboardMarkup:
     for m in members:
         name = m.get("full_name") or m.get("username") or str(m["user_id"])
         branch = get_branch(m["branch_id"])
-        b_label = "Barcha" if m["branch_id"] == "all" else (branch.short_uz if branch else m["branch_id"])
+        if m["branch_id"] == "owner":
+            b_label = "Admin"
+        elif m["branch_id"] == "all":
+            b_label = "Barcha"
+        else:
+            b_label = branch.short_uz if branch else m["branch_id"]
         builder.row(
             InlineKeyboardButton(
                 text=f"O'chirish: {name[:18]} ({b_label[:16]})",

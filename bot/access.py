@@ -25,6 +25,7 @@ SUPER_ADMIN_COMMANDS = [
     *PUBLIC_COMMANDS,
     BotCommand(command="admin", description="HR Admin Panel"),
     BotCommand(command="mode", description="Rejimni o'zgartirish (Mini App / Chat)"),
+    BotCommand(command="access", description="Admin / HR ruxsatlarini boshqarish"),
 ]
 
 
@@ -49,6 +50,8 @@ async def get_hr_access(user_id: int, db: Database, settings: Settings) -> HRAcc
 
     member = await db.get_hr_member(user_id)
     if member:
+        if member["branch_id"] == "owner":
+            return HRAccess(is_hr=True, is_super=True, is_owner=True, branch_id=None)
         if member["branch_id"] == "all":
             return HRAccess(is_hr=True, is_super=True, is_owner=False, branch_id=None)
         return HRAccess(is_hr=True, is_super=False, is_owner=False, branch_id=member["branch_id"])
@@ -83,7 +86,7 @@ async def sync_all_bot_commands(bot: Bot, db: Database, settings: Settings) -> N
 
     for member in await db.list_hr_members():
         uid = int(member["user_id"])
-        is_owner = settings.is_admin(uid)
+        is_owner = settings.is_admin(uid) or member["branch_id"] == "owner"
         is_super = is_owner or member["branch_id"] == "all"
         await sync_user_commands(
             bot,
