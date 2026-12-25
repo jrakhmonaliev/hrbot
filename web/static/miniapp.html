@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Intellect_uz — Ishga ariza</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --red: #e30613;
+      --red-dark: #c20510;
+      --ink: #0f172a;
+      --text: #1e293b;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --surface: #f8fafc;
+      --white: #ffffff;
+      --green: #059669;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--white);
+      color: var(--text);
+      padding-bottom: 108px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* Clean Sticky Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .logo {
+      height: 28px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+    }
+    .lang-seg {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .lang-btn.active {
+      background: var(--white);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Slim Progress Line */
+    .progress-bar {
+      height: 2.5px;
+      background: var(--line);
+      width: 100%;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--red);
+      width: 25%;
+      transition: width 0.25s ease;
+    }
+
+    /* Main Column */
+    .page {
+      padding: 22px 18px 12px;
+    }
+
+    .step-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .step-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      color: var(--ink);
+      margin: 0 0 6px;
+      line-height: 1.25;
+    }
+    .step-desc {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 0 0 24px;
+    }
+
+    /* Field Groups — quiet, clean, zero heavy outer cards */
+    .field {
+      margin-bottom: 22px;
+    }
+    .field-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+    .field-hint {
+      display: block;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: -4px 0 8px;
+    }
+    .field-err {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--red);
+      margin-top: 6px;
+      display: none;
+    }
+    .field.has-error .field-err { display: block; }
+    .field.has-error .input,
+    .field.has-error .textarea {
+      border-color: var(--red);
+      background: #fffafa;
+    }
+
+    .input, .textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--ink);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .input:focus, .textarea:focus {
+      border-color: var(--ink);
+      background: var(--white);
+    }
+    .textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    /* Branch List */
+    .branch-list {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--white);
+    }
+    .branch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      border: none;
+      border-bottom: 1px solid var(--line);
+      background: var(--white);
+      text-align: left;
+      width: 100%;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.12s ease;
+    }
+    .branch-row:last-child { border-bottom: none; }
+    .branch-row:hover { background: var(--surface); }
+    .branch-row.selected { background: #fff5f5; }
+    .branch-name {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .branch-loc {
+      display: block;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+    .radio {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.8px solid #cbd5e1;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+    .branch-row.selected .radio {
+      border-color: var(--red);
+      background: var(--red);
+    }
+    .branch-row.selected .radio::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    /* Clean Flat Chips */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--white);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 13px;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.12s ease;
+    }
+    .chip:hover { border-color: #94a3b8; }
+    .chip.selected {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--white);
+    }
+
+    /* Phone Row */
+    .phone-row {
+      display: flex;
+      gap: 8px;
+    }
+    .phone-tg-btn {
+      flex-shrink: 0;
+      border: 1px solid var(--line);
+      background: var(--white);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 0 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .phone-tg-btn:hover { background: var(--surface); border-color: #cbd5e1; }
+
+    /* Minimal Voice Recorder */
+    .voice-panel {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      background: var(--surface);
+    }
+    .voice-controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .rec-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: none;
+      background: var(--red);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .rec-btn.recording { background: var(--ink); }
+    .voice-meta-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+    .voice-meta-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .voice-timer {
+      font-size: 18px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--red);
+    }
+    .voice-link {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+      font-family: inherit;
+      margin-top: 10px;
+      display: inline-block;
+    }
+    .voice-audio { width: 100%; height: 38px; margin-top: 12px; }
+
+    /* Sticky Bottom Footer */
+    .footer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line);
+      padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+    .footer-inner {
+      max-width: 484px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 13px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+    .btn-back {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--line);
+      min-width: 96px;
+    }
+    .btn-next {
+      flex: 1;
+      background: var(--ink);
+      color: var(--white);
+    }
+    .btn-next.submit {
+      background: var(--red);
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Success */
+    .success {
+      display: none;
+      padding: 56px 20px;
+      text-align: center;
+    }
+    .success-mark {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #ecfdf5;
+      color: var(--green);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 18px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <img src="/static/logo.jpg" alt="Intellect_uz" class="logo" />
+      <div class="lang-seg">
+        <button class="lang-btn active" id="btnUz" onclick="setLang('uz')">O'zbekcha</button>
+        <button class="lang-btn" id="btnRu" onclick="setLang('ru')">Русский</button>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </header>
+
+  <div class="shell">
+    <main class="page" id="formView">
+      <div class="step-meta">
+        <span id="stepCounter">1 / 4</span>
+        <span id="saveStatus"></span>
+      </div>
+      <h1 class="step-title" id="stepTitle"></h1>
+      <p class="step-desc" id="stepDesc"></p>
+
+      <div id="stepBody"></div>
+    </main>
+
+    <section class="success" id="successView">
+      <div class="success-mark">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h2 id="successTitle" style="margin:0 0 8px;font-size:21px;color:var(--ink);"></h2>
+      <p id="successBody" style="margin:0 0 28px;font-size:14.5px;color:var(--muted);"></p>
+      <button class="btn btn-next" style="width:100%;" id="successBtn" onclick="closeOrReset()"></button>
+    </section>
+  </div>
+
+  <footer class="footer" id="footerBar">
+    <div class="footer-inner">
+      <button class="btn btn-back hidden" id="backBtn" onclick="prevStep()"></button>
+      <button class="btn btn-next" id="nextBtn" onclick="nextStep()"></button>
+    </div>
+  </footer>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const SECTIONS = [
+      {
+        keys: ["__branch__", "position", "why_branch", "full_name", "phone", "address", "birth_date"],
+        title: { uz: "Filial va asosiy ma'lumotlar", ru: "Филиал и основные данные" },
+        desc: {
+          uz: "Intellect_uz va Sirius ta'lim tarmog'i uchun ishga ariza. Javoblaringiz avtomatik saqlanadi.",
+          ru: "Заявка на работу в сети Intellect_uz и Sirius. Ответы сохраняются автоматически."
+        }
+      },
+      {
+        keys: ["experience", "marital_status", "family_voice", "russian_level", "english_level"],
+        title: { uz: "Tajriba, oila va tillar", ru: "Опыт, семья и языки" },
+        desc: {
+          uz: "Ish tajribangiz, oilangiz haqida qisqa ovozli xabar va til darajangiz.",
+          ru: "Ваш опыт работы, короткое голосовое о семье и уровень владения языками."
+        }
+      },
+      {
+        keys: ["reference_consent", "reference_contact", "work_duration", "overtime", "health"],
+        title: { uz: "Tavsiya va ish shartlari", ru: "Рекомендации и условия работы" },
+        desc: {
+          uz: "Oldingi ish joyingiz va hamkorlik shartlari haqida.",
+          ru: "О предыдущем месте работы и условиях сотрудничества."
+        }
+      },
+      {
+        keys: ["why_late", "why_steal", "good_vs_bad_workers", "prev_salary", "expected_salary", "courses"],
+        title: { uz: "Qarashlar va maosh", ru: "Взгляды и ожидания по зарплате" },
+        desc: {
+          uz: "Oxirgi bosqich — savollarga qisqa va samimiy javob bering.",
+          ru: "Последний шаг — ответьте кратко и искренне."
+        }
+      }
+    ];
+
+    const COPY = {
+      uz: {
+        branchLabel: "Qaysi filialda ishlamoqchisiz?",
+        branchErr: "Iltimos, filialni tanlang",
+        back: "Orqaga",
+        next: "Davom etish",
+        submit: "Arizani yuborish",
+        submitting: "Yuborilmoqda...",
+        saved: "Saqlandi",
+        saving: "Saqlanmoqda...",
+        tgPhone: "Telegram",
+        placeholder: "Javobingizni yozing",
+        requiredErr: "Ushbu maydonni to'ldiring",
+        phoneErr: "Raqamni to'g'ri kiriting (+998901234567)",
+        dobErr: "Sanani KK.OO.YYYY formatida kiriting (masalan: 01.01.2000)",
+        voiceErr: "Iltimos, ovozli xabar yozing yoki yuklang",
+        recStartTitle: "Ovozli xabar yozish",
+        recStartSub: "1 daqiqagacha · mikrofon tugmasini bosing",
+        recActiveSub: "Yozilmoqda · tugatish uchun bosing",
+        recDoneTitle: "Ovozli xabar tayyor",
+        recAgain: "Qaytadan yozish",
+        recCancel: "Bekor qilish",
+        recUpload: "Yoki audio fayl tanlash",
+        sec: "soniya",
+        micErr: "Mikrofonga ruxsat berilmadi. Audio fayl tanlashingiz mumkin.",
+        successTitle: "Arizangiz qabul qilindi",
+        successBody: (id, branch, pos) => `Ariza #${id} · ${branch} (${pos}). HR bo'limimiz tez orada siz bilan bog'lanadi.`,
+        doneBtn: tg && tg.initData ? "Yopish" : "Yangi ariza topshirish",
+      },
+      ru: {
+        branchLabel: "В каком филиале вы хотите работать?",
+        branchErr: "Пожалуйста, выберите филиал",
+        back: "Назад",
+        next: "Продолжить",
+        submit: "Отправить заявку",
+        submitting: "Отправка...",
+        saved: "Сохранено",
+        saving: "Сохранение...",
+        tgPhone: "Telegram",
+        placeholder: "Введите ответ",
+        requiredErr: "Заполните это поле",
+        phoneErr: "Введите корректный номер (+998901234567)",
+        dobErr: "Введите дату в формате ДД.ММ.ГГГГ (например: 01.01.2000)",
+        voiceErr: "Пожалуйста, запишите или загрузите голосовое сообщение",
+        recStartTitle: "Записать голосовое",
+        recStartSub: "До 1 минуты · нажмите на микрофон",
+        recActiveSub: "Идёт запись · нажмите для остановки",
+        recDoneTitle: "Голосовое сохранено",
+        recAgain: "Записать заново",
+        recCancel: "Отмена",
+        recUpload: "Или выбрать аудиофайл",
+        sec: "сек",
+        micErr: "Нет доступа к микрофону. Вы можете загрузить аудиофайл.",
+        successTitle: "Заявка принята",
+        successBody: (id, branch, pos) => `Заявка #${id} · ${branch} (${pos}). Наш HR-отдел скоро свяжется с вами.`,
+        doneBtn: tg && tg.initData ? "Закрыть" : "Подать ещё заявку",
+      }
+    };
+
+    const SVG_MIC = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>`;
+    const SVG_STOP = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`;
+    const SVG_PHONE = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+
+    const STORAGE_KEY = "intellect_hr_v2_draft";
+    const urlParams = new URLSearchParams(window.location.search);
+
+    let config = null;
+    let stepsByKey = {};
+    let lang = urlParams.get("lang") === "ru" ? "ru" : "uz";
+    let stepIdx = 0;
+    let selectedBranchId = "";
+    let answers = {};
+
+    let voiceBlob = null;
+    let voiceUrl = null;
+    let voiceDuration = 0;
+    let mediaRecorder = null;
+    let recordChunks = [];
+    let recordTimer = null;
+    let recordSeconds = 0;
+    let isRecording = false;
+
+    function loadDraft() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (!urlParams.get("lang") && (d.lang === "uz" || d.lang === "ru")) lang = d.lang;
+        if (d.branch_id) selectedBranchId = d.branch_id;
+        if (d.answers) answers = d.answers;
+      } catch {}
+    }
+
+    let saveTimer = null;
+    function saveDraft() {
+      const el = document.getElementById("saveStatus");
+      el.textContent = COPY[lang].saving;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ lang, branch_id: selectedBranchId, answers })); } catch {}
+        el.textContent = COPY[lang].saved;
+      }, 200);
+    }
+
+    function setLang(newLang) {
+      lang = newLang;
+      document.getElementById("btnUz").classList.toggle("active", lang === "uz");
+      document.getElementById("btnRu").classList.toggle("active", lang === "ru");
+      saveDraft();
+      renderStep();
+    }
+
+    function getBranchObj() {
+      return config ? (config.branches.find(b => b.id === selectedBranchId) || null) : null;
+    }
+
+    function isValidPhone(val) {
+      return /^\+?\d{9,15}$/.test((val || "").replace(/[\s\-\(\)]/g, ""));
+    }
+    function isValidDob(val) {
+      const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec((val || "").trim());
+      if (!m) return false;
+      const d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
+      const dt = new Date(y, mo - 1, d);
+      if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return false;
+      const age = new Date().getFullYear() - y;
+      return age >= 14 && age <= 85;
+    }
+
+    function renderStep() {
+      const sec = SECTIONS[stepIdx];
+      const c = COPY[lang];
+      const branch = getBranchObj();
+      const branchDisplay = branch
+        ? (lang === "ru" ? branch.short_ru : branch.short_uz)
+        : (lang === "ru" ? "выбранном филиале" : "tanlangan filial");
+
+      document.getElementById("stepCounter").textContent = `${stepIdx + 1} / ${SECTIONS.length}`;
+      document.getElementById("progressFill").style.width = `${((stepIdx + 1) / SECTIONS.length) * 100}%`;
+      document.getElementById("stepTitle").textContent = sec.title[lang];
+      document.getElementById("stepDesc").textContent = sec.desc[lang];
+
+      const backBtn = document.getElementById("backBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      backBtn.textContent = c.back;
+      backBtn.classList.toggle("hidden", stepIdx === 0);
+
+      const isLast = stepIdx === SECTIONS.length - 1;
+      nextBtn.textContent = isLast ? c.submit : c.next;
+      nextBtn.classList.toggle("submit", isLast);
+
+      const html = sec.keys.map(key => {
+        if (key === "__branch__") return renderBranchField();
+        const step = stepsByKey[key];
+        if (!step) return "";
+        return renderField(step, branchDisplay);
+      }).join("");
+
+      document.getElementById("stepBody").innerHTML = html;
+    }
+
+    function renderBranchField() {
+      const c = COPY[lang];
+      return `
+        <div class="field" id="field___branch__">
+          <label class="field-label">${c.branchLabel}</label>
+          <div class="branch-list">
+            ${config.branches.map(b => {
+              const name = lang === "ru" ? b.name_ru : b.name_uz;
+              const loc = lang === "ru" ? b.location_ru : b.location_uz;
+              const sel = b.id === selectedBranchId ? "selected" : "";
+              return `
+                <button type="button" class="branch-row ${sel}" onclick="selectBranch('${b.id}')">
+                  <div>
+                    <span class="branch-name">${esc(name)}</span>
+                    <span class="branch-loc">${esc(loc)}</span>
+                  </div>
+                  <span class="radio"></span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+          <div class="field-err">${c.branchErr}</div>
+        </div>
+      `;
+    }
+
+    function renderField(step, branchDisplay) {
+      const c = COPY[lang];
+      const rawPrompt = (lang === "ru" ? step.prompt_ru : step.prompt_uz).replaceAll("{branch}", branchDisplay);
+      const lines = rawPrompt.split("\n");
+      const label = lines[0];
+      const hint = lines.slice(1).join(" ");
+      const val = answers[step.key] || "";
+      const opts = lang === "ru" ? step.options_ru : step.options_uz;
+
+      let control = "";
+      let errText = c.requiredErr;
+
+      if (step.input_type === "phone") {
+        errText = c.phoneErr;
+        control = `
+          <div class="phone-row">
+            <input type="tel" class="input" id="in_${step.key}" value="${escAttr(val)}"
+              placeholder="+998 90 123 45 67" oninput="onVal('${step.key}', this.value)" />
+            <button type="button" class="phone-tg-btn" onclick="useTgPhone()">${SVG_PHONE}${c.tgPhone}</button>
+          </div>
+        `;
+      } else if (step.input_type === "date") {
+        errText = c.dobErr;
+        control = `
+          <input type="text" inputmode="numeric" maxlength="10" class="input" id="in_${step.key}"
+            value="${escAttr(val)}" placeholder="01.01.2000" oninput="onDob('${step.key}', this)" />
+        `;
+      } else if (step.input_type === "voice") {
+        errText = c.voiceErr;
+        control = `<div id="voiceWrap">${renderVoiceBox()}</div>`;
+      } else if (step.input_type === "choice") {
+        control = `
+          <div class="chips">
+            ${opts.map(o => `<button type="button" class="chip ${val === o ? "selected" : ""}" onclick="pickChip('${step.key}', ${JSON.stringify(o).replace(/"/g, '&quot;')})">${esc(o)}</button>`).join("")}
+          </div>
+        `;
+      } else if (step.input_type === "choice_or_text") {
+        control = `
+          <div class="chips">
+            ${opts.map(o => `<button type="button" class="chip ${val === o ? "selected" : ""}" onclick="pickChip('${step.key}', ${JSON.stringify(o).replace(/"/g, '&quot;')})">${esc(o)}</button>`).join("")}
+          </div>
+          <input type="text" class="input" id="in_${step.key}" value="${escAttr(val)}"
+            placeholder="${escAttr(c.placeholder)}" oninput="onVal('${step.key}', this.value)" />
+        `;
+      } else {
+        const isLong = ["why_branch", "why_late", "why_steal", "good_vs_bad_workers"].includes(step.key);
+        control = isLong
+          ? `<textarea class="textarea" id="in_${step.key}" placeholder="${escAttr(c.placeholder)}" oninput="onVal('${step.key}', this.value)">${esc(val)}</textarea>`
+          : `<input type="text" class="input" id="in_${step.key}" value="${escAttr(val)}" placeholder="${escAttr(c.placeholder)}" oninput="onVal('${step.key}', this.value)" />`;
+      }
+
+      return `
+        <div class="field" id="field_${step.key}">
+          <label class="field-label">${esc(label)}</label>
+          ${hint ? `<span class="field-hint">${esc(hint)}</span>` : ""}
+          ${control}
+          <div class="field-err">${errText}</div>
+        </div>
+      `;
+    }
+
+    function renderVoiceBox() {
+      const c = COPY[lang];
+      if (isRecording) {
+        const m = Math.floor(recordSeconds / 60);
+        const s = String(recordSeconds % 60).padStart(2, "0");
+        return `
+          <div class="voice-panel">
+            <div class="voice-controls">
+              <button type="button" class="rec-btn recording" onclick="stopRec()">${SVG_STOP}</button>
+              <div>
+                <div class="voice-timer">${m}:${s}</div>
+                <div class="voice-meta-sub">${c.recActiveSub}</div>
+              </div>
+            </div>
+            <button type="button" class="voice-link" onclick="cancelRec()">${c.recCancel}</button>
+          </div>
+        `;
+      }
+      if (voiceBlob && voiceUrl) {
+        return `
+          <div class="voice-panel">
+            <div class="voice-controls">
+              <div style="width:40px;height:40px;border-radius:50%;background:#ecfdf5;color:var(--green);display:grid;place-items:center;flex-shrink:0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div>
+                <div class="voice-meta-title">${c.recDoneTitle}</div>
+                <div class="voice-meta-sub">${voiceDuration} ${c.sec}</div>
+              </div>
+            </div>
+            <audio class="voice-audio" controls src="${voiceUrl}"></audio>
+            <button type="button" class="voice-link" onclick="resetVoice()">${c.recAgain}</button>
+          </div>
+        `;
+      }
+      return `
+        <div class="voice-panel">
+          <div class="voice-controls">
+            <button type="button" class="rec-btn" onclick="startRec()">${SVG_MIC}</button>
+            <div>
+              <div class="voice-meta-title">${c.recStartTitle}</div>
+              <div class="voice-meta-sub">${c.recStartSub}</div>
+            </div>
+          </div>
+          <label class="voice-link">
+            ${c.recUpload}
+            <input type="file" accept="audio/*" style="display:none;" onchange="uploadVoice(this)" />
+          </label>
+        </div>
+      `;
+    }
+
+    function refreshVoice() {
+      const w = document.getElementById("voiceWrap");
+      if (w) w.innerHTML = renderVoiceBox();
+      if (voiceBlob) clearErr("family_voice");
+    }
+
+    async function startRec() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordChunks = [];
+        const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+          ? "audio/webm;codecs=opus"
+          : (MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "");
+        mediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          if (!isRecording) return;
+          isRecording = false;
+          clearInterval(recordTimer);
+          voiceBlob = new Blob(recordChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          if (voiceUrl) URL.revokeObjectURL(voiceUrl);
+          voiceUrl = URL.createObjectURL(voiceBlob);
+          voiceDuration = Math.max(recordSeconds, 1);
+          refreshVoice();
+        };
+        mediaRecorder.start();
+        isRecording = true;
+        recordSeconds = 0;
+        refreshVoice();
+        recordTimer = setInterval(() => {
+          recordSeconds += 1;
+          const el = document.querySelector(".voice-timer");
+          if (el) el.textContent = `${Math.floor(recordSeconds / 60)}:${String(recordSeconds % 60).padStart(2, "0")}`;
+          if (recordSeconds >= 60) stopRec();
+        }, 1000);
+      } catch {
+        alert(COPY[lang].micErr);
+      }
+    }
+    function stopRec() { if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop(); }
+    function cancelRec() {
+      isRecording = false;
+      clearInterval(recordTimer);
+      if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+      refreshVoice();
+    }
+    function resetVoice() {
+      voiceBlob = null;
+      if (voiceUrl) URL.revokeObjectURL(voiceUrl);
+      voiceUrl = null;
+      voiceDuration = 0;
+      refreshVoice();
+    }
+    function uploadVoice(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      voiceBlob = f;
+      if (voiceUrl) URL.revokeObjectURL(voiceUrl);
+      voiceUrl = URL.createObjectURL(f);
+      voiceDuration = 15;
+      const a = new Audio(voiceUrl);
+      a.onloadedmetadata = () => {
+        if (isFinite(a.duration)) { voiceDuration = Math.round(a.duration); refreshVoice(); }
+      };
+      refreshVoice();
+    }
+
+    function selectBranch(id) {
+      selectedBranchId = id;
+      saveDraft();
+      clearErr("__branch__");
+      renderStep();
+    }
+
+    function pickChip(key, value) {
+      answers[key] = value;
+      saveDraft();
+      clearErr(key);
+      const wrap = document.getElementById(`field_${key}`);
+      if (wrap) {
+        wrap.querySelectorAll(".chip").forEach(ch => ch.classList.toggle("selected", ch.textContent === value));
+        const inp = document.getElementById(`in_${key}`);
+        if (inp) inp.value = value;
+      }
+    }
+
+    function onVal(key, value) {
+      answers[key] = value;
+      saveDraft();
+      clearErr(key);
+      const wrap = document.getElementById(`field_${key}`);
+      if (wrap) wrap.querySelectorAll(".chip").forEach(ch => ch.classList.toggle("selected", ch.textContent === value));
+    }
+
+    function onDob(key, el) {
+      const d = el.value.replace(/\D/g, "").slice(0, 8);
+      el.value = d.length > 4 ? `${d.slice(0,2)}.${d.slice(2,4)}.${d.slice(4)}` : (d.length > 2 ? `${d.slice(0,2)}.${d.slice(2)}` : d);
+      onVal(key, el.value);
+    }
+
+    function useTgPhone() {
+      if (tg && typeof tg.requestContact === "function") {
+        tg.requestContact((ok, evt) => {
+          const ph = evt && evt.responseUnsafe && evt.responseUnsafe.contact && evt.responseUnsafe.contact.phone_number;
+          if (ok && ph) {
+            const norm = ph.startsWith("+") ? ph : "+" + ph;
+            onVal("phone", norm);
+            const inp = document.getElementById("in_phone");
+            if (inp) inp.value = norm;
+          }
+        });
+      } else {
+        const inp = document.getElementById("in_phone");
+        if (inp) inp.focus();
+      }
+    }
+
+    function clearErr(key) {
+      const el = document.getElementById(`field_${key}`);
+      if (el) el.classList.remove("has-error");
+    }
+
+    function validateCurrentStep() {
+      const sec = SECTIONS[stepIdx];
+      let firstBad = null;
+      for (const key of sec.keys) {
+        let valid = true;
+        if (key === "__branch__") {
+          valid = !!selectedBranchId;
+        } else {
+          const step = stepsByKey[key];
+          if (step.input_type === "voice") valid = !!voiceBlob;
+          else if (step.input_type === "phone") valid = isValidPhone(answers[key]);
+          else if (step.input_type === "date") valid = isValidDob(answers[key]);
+          else valid = (answers[key] || "").trim().length >= (step.min_len || 1);
+        }
+        const el = document.getElementById(`field_${key}`);
+        if (el) el.classList.toggle("has-error", !valid);
+        if (!valid && !firstBad) firstBad = el;
+      }
+      if (firstBad) {
+        firstBad.scrollIntoView({ behavior: "smooth", block: "center" });
+        return false;
+      }
+      return true;
+    }
+
+    function prevStep() {
+      if (stepIdx > 0) {
+        stepIdx -= 1;
+        renderStep();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    async function nextStep() {
+      if (!validateCurrentStep()) return;
+      if (stepIdx < SECTIONS.length - 1) {
+        stepIdx += 1;
+        renderStep();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      await submitForm();
+    }
+
+    async function submitForm() {
+      const btn = document.getElementById("nextBtn");
+      btn.disabled = true;
+      btn.textContent = COPY[lang].submitting;
+      try {
+        const fd = new FormData();
+        fd.append("branch_id", selectedBranchId);
+        fd.append("language", lang);
+        fd.append("answers_json", JSON.stringify(answers));
+        fd.append("voice_duration", String(voiceDuration || 0));
+        const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+        fd.append("telegram_user_id", String(tgUser ? tgUser.id : 0));
+        fd.append("telegram_username", tgUser && tgUser.username ? tgUser.username : "");
+        if (voiceBlob) {
+          const ext = (voiceBlob.type || "").includes("mp4") ? "m4a" : "webm";
+          fd.append("voice_file", voiceBlob, `family_voice.${ext}`);
+        }
+        const res = await fetch("/api/applications", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Error");
+
+        localStorage.removeItem(STORAGE_KEY);
+        document.getElementById("formView").classList.add("hidden");
+        document.getElementById("footerBar").classList.add("hidden");
+        const sv = document.getElementById("successView");
+        sv.style.display = "block";
+        document.getElementById("successTitle").textContent = COPY[lang].successTitle;
+        document.getElementById("successBody").textContent = COPY[lang].successBody(data.id, data.branch, data.position);
+        document.getElementById("successBtn").textContent = COPY[lang].doneBtn;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (err) {
+        alert(err.message);
+        btn.disabled = false;
+        btn.textContent = COPY[lang].submit;
+      }
+    }
+
+    function closeOrReset() {
+      if (tg && tg.initData) tg.close();
+      else window.location.reload();
+    }
+
+    function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+    function escAttr(s) { return esc(s).replace(/"/g, "&quot;"); }
+
+    async function init() {
+      loadDraft();
+      const res = await fetch("/api/config");
+      config = await res.json();
+      stepsByKey = Object.fromEntries(config.steps.map(s => [s.key, s]));
+      document.getElementById("btnUz").classList.toggle("active", lang === "uz");
+      document.getElementById("btnRu").classList.toggle("active", lang === "ru");
+      renderStep();
+    }
+    init();
+  </script>
+</body>
+</html>
