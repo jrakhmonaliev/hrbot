@@ -137,6 +137,12 @@ class Settings(BaseSettings):
         alias="NOTIFY_APPLICANT_ON_STATUS_CHANGE",
     )
 
+    @field_validator("default_application_mode", mode="before")
+    @classmethod
+    def normalize_mode(cls, v: object) -> str:
+        val = str(v or "modern").strip().lower()
+        return "traditional" if val == "traditional" else "modern"
+
     @field_validator("hr_admin_ids", mode="before")
     @classmethod
     def parse_admin_ids(cls, v: object) -> list[int]:
