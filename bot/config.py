@@ -1,10 +1,11 @@
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import AliasChoices, Field, field_validator
+from pydantic import AliasChoices, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
@@ -170,6 +171,14 @@ class Settings(BaseSettings):
         if v is None or str(v).strip() == "":
             return None
         return int(str(v).strip())
+
+    @model_validator(mode="after")
+    def fallback_railway_domain(self) -> Settings:
+        if not self.webapp_url.strip():
+            railway_domain = os.getenv("RAILWAY_PUBLIC_DOMAIN", "").strip()
+            if railway_domain:
+                self.webapp_url = f"https://{railway_domain}"
+        return self
 
     def get_target_group_id(self, branch_id: str) -> int | None:
         branch = get_branch(branch_id)
