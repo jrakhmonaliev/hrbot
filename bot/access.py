@@ -32,9 +32,9 @@ SUPER_ADMIN_COMMANDS = [
 @dataclass(frozen=True)
 class HRAccess:
     is_hr: bool
-    is_super: bool  # Can view all 5 branches
-    is_owner: bool = False  # Only env HR_ADMIN_IDS: can manage HR invites & switch bot mode
-    branch_id: str | None = None  # None means all branches
+    is_super: bool
+    is_owner: bool = False
+    branch_id: str | None = None
 
     def can_access_branch(self, branch_id: str) -> bool:
         if not self.is_hr:
@@ -60,7 +60,6 @@ async def get_hr_access(user_id: int, db: Database, settings: Settings) -> HRAcc
 
 
 async def sync_user_commands(bot: Bot, user_id: int, access: HRAccess) -> None:
-    """Apply private per-chat Telegram commands so only HR accounts see /admin."""
     try:
         scope = BotCommandScopeChat(chat_id=user_id)
         if access.is_owner:
@@ -74,7 +73,6 @@ async def sync_user_commands(bot: Bot, user_id: int, access: HRAccess) -> None:
 
 
 async def sync_all_bot_commands(bot: Bot, db: Database, settings: Settings) -> None:
-    """Set clean public commands globally, and private HR commands only for HR accounts."""
     await bot.set_my_commands(PUBLIC_COMMANDS, scope=BotCommandScopeDefault())
 
     for admin_id in settings.hr_admin_ids:

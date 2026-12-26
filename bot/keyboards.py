@@ -98,7 +98,6 @@ def review_keyboard(lang: str) -> InlineKeyboardMarkup:
 
 
 def hr_application_keyboard(app_id: int, current_status: str) -> InlineKeyboardMarkup:
-    """Inline action buttons attached to every HR application card."""
     statuses = [
         ("reviewed", "Ko'rildi"),
         ("interview", "Suhbat"),

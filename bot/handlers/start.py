@@ -55,7 +55,6 @@ async def cmd_start(
 ) -> None:
     await state.clear()
 
-    # Private one-time Branch HR invite link: /start hr_invite_<token>
     arg = (command.args or "").strip()
     if arg.startswith("hr_invite_"):
         invite_token = arg.removeprefix("hr_invite_")

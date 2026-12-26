@@ -1,7 +1,4 @@
-"""Uzbek (O'zbekcha) localization for Intellect Uz & Sirius HR Bot."""
-
 TEXTS: dict[str, object] = {
-    # Language & Welcome
     "choose_language": (
         "<b>INTELLECT_UZ &amp; SIRIUS EDUCATION</b>\n"
         "HR bo'limi · Rasmiy bot\n\n"
@@ -55,10 +52,8 @@ TEXTS: dict[str, object] = {
     ),
     "write_custom_answer": "Iltimos, javobingizni matn shaklida yozib yuboring:",
 
-    # Progress header
     "progress_header": "Savol <b>{current}/{total}</b>   <code>{bar}</code>\n\n",
 
-    # Questions (22 steps)
     "q_position": "<b>{branch}</b> da qaysi lavozimda ishlamoqchisiz?",
     "q_why_branch": "Nima uchun aynan <b>{branch}</b> da ishlashni xohlaysiz?",
     "q_full_name": "Ism-familiyangizni to'liq yozing:\n<i>Masalan: Aliyev Vali Karimovich</i>",
@@ -88,7 +83,6 @@ TEXTS: dict[str, object] = {
     "q_expected_salary": "<b>{branch}</b> da qancha maoshga ishlamoqchisiz?",
     "q_courses": "Qanday kurslarda o'qigansiz?\n<i>Sertifikat yoki tugatgan kurslaringizni yozing:</i>",
 
-    # Quick-reply option lists (clean, no emojis)
     "positions_school": [
         "O'qituvchi (Ustoz)",
         "Tarbiyachi / Asistent",
@@ -146,7 +140,6 @@ TEXTS: dict[str, object] = {
     "opts_no_prev_salary": ["Oldin ishlamaganman"],
     "opts_no_courses": ["Kurslarda o'qimaganman"],
 
-    # Validation errors
     "err_text_required": "Iltimos, javobni matn shaklida yuboring.",
     "err_too_short": "Javob juda qisqa. Iltimos, biroz batafsilroq yozing.",
     "err_phone": "Telefon raqami noto'g'ri formatda. Masalan: <code>+998901234567</code> yoki pastdagi tugmani bosing.",
@@ -155,7 +148,6 @@ TEXTS: dict[str, object] = {
     "err_voice_too_long": "Ovozli xabar 1 daqiqadan oshmasligi kerak (sizniki {duration} soniya). Iltimos, qisqaroq qilib qayta yuboring.",
     "err_voice_too_short": "Ovozli xabar juda qisqa. Iltimos, oilangiz haqida kamida bir necha soniya gapirib yuboring.",
 
-    # Review & Submission
     "review_title": "<b>Anketangizni tekshiring</b>\n────────────────────",
     "review_footer": "\nHammasi to'g'rimi? Tasdiqlash uchun <b>Tasdiqlash va yuborish</b> tugmasini bosing.",
     "submitted_success": (
@@ -168,7 +160,6 @@ TEXTS: dict[str, object] = {
         "Qiziqish bildirganingiz uchun rahmat."
     ),
 
-    # Status labels & Applicant notifications
     "status_new": "Yangi",
     "status_reviewed": "Ko'rib chiqildi",
     "status_interview": "Suhbatga chaqirildi",
@@ -199,7 +190,6 @@ TEXTS: dict[str, object] = {
         "Kelgusidagi faoliyatingizga omad tilaymiz."
     ),
 
-    # Admin Panel
     "admin_denied": "Bu bo'lim faqat HR administratorlari uchun.",
     "admin_menu": (
         "<b>HR ADMIN PANELI</b>\n"

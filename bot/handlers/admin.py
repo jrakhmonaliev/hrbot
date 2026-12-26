@@ -66,7 +66,6 @@ async def _render_admin_menu(db: Database, settings: Settings, access: HRAccess)
 
 @router.message(Command("chatid"))
 async def cmd_chatid(message: Message) -> None:
-    """Helper command to discover Chat ID and User ID during setup."""
     await message.answer(
         f"<b>Chat ID:</b> <code>{message.chat.id}</code>\n"
         f"<b>Your User ID:</b> <code>{message.from_user.id}</code>"
@@ -75,7 +74,6 @@ async def cmd_chatid(message: Message) -> None:
 
 @router.message(Command("mode"))
 async def cmd_mode(message: Message, db: Database, settings: Settings) -> None:
-    """Instant 1-command toggle for Owner only: /mode flips Mini App <-> Chat immediately."""
     access = await get_hr_access(message.from_user.id, db, settings)
     if not access.is_owner:
         return
@@ -107,11 +105,6 @@ async def cmd_access(
     db: Database,
     settings: Settings,
 ) -> None:
-    """Owner-only 1-command access manager:
-    /access                  -> open HR access menu
-    /access <user_id>        -> grant full Manager/Admin access
-    /access remove <user_id> -> revoke access
-    """
     access = await get_hr_access(message.from_user.id, db, settings)
     if not access.is_owner:
         return
@@ -167,7 +160,6 @@ async def cmd_access(
 async def cmd_admin(message: Message, db: Database, settings: Settings) -> None:
     access = await get_hr_access(message.from_user.id, db, settings)
     if not access.is_hr:
-        # Silently ignore non-HR users so regular applicants never see HR menus
         return
 
     text, mode = await _render_admin_menu(db, settings, access)

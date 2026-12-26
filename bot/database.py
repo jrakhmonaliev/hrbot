@@ -83,7 +83,6 @@ class Database:
             "CREATE INDEX IF NOT EXISTS idx_applications_status ON applications(status);"
         )
 
-        # Safe migrations for existing databases
         cursor = await self._conn.execute("PRAGMA table_info(applications)")
         existing_cols = {row["name"] for row in await cursor.fetchall()}
         migrations = [
@@ -129,8 +128,6 @@ class Database:
             (key, value),
         )
         await self.conn.commit()
-
-    # --- Branch HR Members & Invites ---
 
     async def add_hr_member(
         self,

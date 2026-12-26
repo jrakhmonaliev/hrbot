@@ -126,7 +126,6 @@ def format_review_message(answers: dict[str, Any], branch: Branch, lang: str) ->
 
 
 def format_hr_card(app: dict[str, Any], lang: str = "uz") -> str:
-    """Format a clean, executive HR application card for Telegram."""
     branch = get_branch(app["branch_id"])
     branch_name = branch.get_name(lang) if branch else app["branch_id"]
     answers: dict[str, Any] = app["answers"]

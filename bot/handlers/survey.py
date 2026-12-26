@@ -127,7 +127,6 @@ async def cb_submit_survey(
     )
     await callback.answer()
 
-    # Notify HR group (or fallback to HR admin DMs)
     app = await db.get_application(app_id)
     if app:
         await dispatch_application_to_hr(bot, db, settings, app)
@@ -145,13 +144,11 @@ async def handle_survey_answer(message: Message, state: FSMContext) -> None:
     step = SURVEY_STEPS[step_index]
     text = (message.text or "").strip()
 
-    # Handle Cancel
     if text == t(lang, "btn_cancel"):
         await state.clear()
         await message.answer(t(lang, "cancelled"), reply_markup=ReplyKeyboardRemove())
         return
 
-    # Handle Back
     if text == t(lang, "btn_back"):
         if step_index == 0:
             await state.set_state(SurveyStates.choosing_branch)
@@ -164,7 +161,6 @@ async def handle_survey_answer(message: Message, state: FSMContext) -> None:
         await _send_step(message, state, step_index - 1)
         return
 
-    # Handle "Other (write custom)" button
     if text == t(lang, "btn_other") and step.input_type == "choice_or_text":
         await state.update_data(awaiting_custom=True)
         await message.answer(t(lang, "write_custom_answer"))
@@ -172,7 +168,6 @@ async def handle_survey_answer(message: Message, state: FSMContext) -> None:
 
     answers: dict[str, Any] = dict(data.get("answers", {}))
 
-    # Validate & store by input_type
     if step.input_type == "phone":
         raw_phone = message.contact.phone_number if message.contact else text
         validated = validate_phone(raw_phone)

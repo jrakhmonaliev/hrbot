@@ -22,7 +22,6 @@ async def dispatch_application_to_hr(
     settings: Settings,
     app: dict[str, Any],
 ) -> None:
-    """Send a newly submitted application card + voice note to the HR group (or admin DMs)."""
     if bot is None:
         return
 
@@ -66,7 +65,6 @@ async def dispatch_application_to_hr(
 
 
 async def sync_hr_group_card(bot: Bot | None, app: dict[str, Any]) -> None:
-    """Update the existing HR Telegram group card when status or notes change."""
     if bot is None:
         return
     if not app.get("hr_chat_id") or not app.get("hr_message_id"):
@@ -88,7 +86,6 @@ async def notify_applicant_status(
     app: dict[str, Any],
     new_status: str,
 ) -> None:
-    """Notify the applicant on Telegram when HR moves them to Interview, Hired, or Rejected."""
     if bot is None or not settings.notify_applicant_on_status_change:
         return
     if not app.get("user_id"):

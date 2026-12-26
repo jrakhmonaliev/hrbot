@@ -93,7 +93,6 @@ def _verify_session(token: str, secret: str) -> HRSession | None:
 
 
 def verify_telegram_init_data(init_data: str, bot_token: str) -> dict[str, Any] | None:
-    """Verify Telegram Mini App initData using official HMAC-SHA256 validation."""
     if not init_data or not bot_token:
         return None
     pairs = dict(parse_qsl(init_data, keep_blank_values=True))
@@ -287,8 +286,6 @@ def create_web_app(
             "position": answers.get("position", ""),
         }
 
-    # --- HR Dashboard APIs (Role & Branch Scoped) ---
-
     @app.post("/api/hr/login")
     async def hr_login(payload: LoginPayload) -> dict[str, Any]:
         if not hmac.compare_digest(payload.password, settings.hr_dashboard_password):
@@ -305,7 +302,6 @@ def create_web_app(
 
     @app.post("/api/hr/telegram-auth")
     async def hr_telegram_auth(payload: TelegramAuthPayload) -> dict[str, Any]:
-        """Auto-authenticate Owner, All-Branch HRs, and Branch HRs inside Telegram Mini App."""
         user = verify_telegram_init_data(payload.init_data, settings.bot_token)
         if not user:
             raise HTTPException(status_code=401, detail="Invalid Telegram initData")

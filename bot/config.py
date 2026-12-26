@@ -117,14 +117,12 @@ class Settings(BaseSettings):
     hr_admin_ids: Annotated[list[int], NoDecode] = Field(default_factory=list, alias="HR_ADMIN_IDS")
     hr_group_id: int | None = Field(default=None, alias="HR_GROUP_ID")
 
-    # Optional branch-specific HR Telegram group/channel IDs.
     hr_group_sirius_edu_city: int | None = Field(default=None, alias="HR_GROUP_SIRIUS_EDU_CITY")
     hr_group_sirius_intellect_school: int | None = Field(default=None, alias="HR_GROUP_SIRIUS_INTELLECT_SCHOOL")
     hr_group_intellect_fergana_city: int | None = Field(default=None, alias="HR_GROUP_INTELLECT_FERGANA_CITY")
     hr_group_intellect_fergana_tarona: int | None = Field(default=None, alias="HR_GROUP_INTELLECT_FERGANA_TARONA")
     hr_group_intellect_kokand: int | None = Field(default=None, alias="HR_GROUP_INTELLECT_KOKAND")
 
-    # Web Server & Telegram Mini App
     webapp_url: str = Field(default="", alias="WEBAPP_URL")
     web_host: str = Field(default="0.0.0.0", alias="WEB_HOST")
     web_port: int = Field(default=8000, validation_alias=AliasChoices("PORT", "WEB_PORT"))

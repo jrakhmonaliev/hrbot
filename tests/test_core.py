@@ -157,16 +157,13 @@ def test_web_miniapp_and_hr_api(tmp_path: Path) -> None:
 
     try:
         with TestClient(app) as client:
-            # Pages render
             assert client.get("/").status_code == 200
             assert client.get("/hr").status_code == 200
 
-            # Public config
             cfg = client.get("/api/config").json()
             assert len(cfg["branches"]) == 5
             assert len(cfg["steps"]) == TOTAL_STEPS
 
-            # Submit application with voice blob
             answers = _sample_answers()
             res = client.post(
                 "/api/applications",
@@ -183,33 +180,27 @@ def test_web_miniapp_and_hr_api(tmp_path: Path) -> None:
             assert created["ok"] is True
             app_id = created["id"]
 
-            # Unauthorized HR request fails
             assert client.get("/api/hr/stats").status_code == 401
 
-            # Login to HR dashboard
             login_res = client.post("/api/hr/login", json={"password": "secret"})
             assert login_res.status_code == 200
             token = login_res.json()["token"]
             headers = {"X-HR-Token": token}
 
-            # List & search
             list_res = client.get("/api/hr/applications?q=Karimov", headers=headers)
             assert list_res.status_code == 200
             items = list_res.json()["items"]
             assert len(items) == 1
             assert items[0]["has_voice"] is True
 
-            # Voice playback endpoint
             voice_res = client.get(f"/api/hr/applications/{app_id}/voice", headers=headers)
             assert voice_res.status_code == 200
             assert voice_res.content == b"fake-audio-bytes"
 
-            # Mode switch endpoint
             mode_res = client.put("/api/hr/settings/mode", json={"mode": "modern"}, headers=headers)
             assert mode_res.status_code == 200
             assert client.get("/api/config").json()["application_mode"] == "modern"
 
-            # Update status & HR notes
             patch_res = client.patch(
                 f"/api/hr/applications/{app_id}",
                 json={"status": "interview", "hr_notes": "Call Tuesday"},
@@ -218,7 +209,6 @@ def test_web_miniapp_and_hr_api(tmp_path: Path) -> None:
             assert patch_res.status_code == 200
             assert patch_res.json()["item"]["status"] == "interview"
 
-            # Excel export
             export_res = client.get("/api/hr/export", headers=headers)
             assert export_res.status_code == 200
             assert len(export_res.content) > 100
@@ -273,7 +263,6 @@ def test_branch_hr_invite_and_isolation(tmp_path: Path) -> None:
         await db.create_hr_invite(token="tok123", branch_id="sirius_edu_city", created_by=111)
         consumed = await db.consume_hr_invite(token="tok123", user_id=222, full_name="Sirius HR", username="sirius_hr")
         assert consumed is not None
-        # One-time invite cannot be reused
         assert await db.consume_hr_invite(token="tok123", user_id=333, full_name="Other", username="other") is None
 
     asyncio.run(_seed())
@@ -290,11 +279,9 @@ def test_branch_hr_invite_and_isolation(tmp_path: Path) -> None:
 
     try:
         with TestClient(app) as client:
-            # Random user (999) is rejected
             r_unauth = client.post("/api/hr/telegram-auth", json={"init_data": _make_init_data(999, "random")})
             assert r_unauth.status_code == 403
 
-            # Branch HR (222) gets scoped token for sirius_edu_city ONLY
             r_branch = client.post("/api/hr/telegram-auth", json={"init_data": _make_init_data(222, "sirius_hr")})
             assert r_branch.status_code == 200
             b_data = r_branch.json()
@@ -302,12 +289,10 @@ def test_branch_hr_invite_and_isolation(tmp_path: Path) -> None:
             assert b_data["branch_id"] == "sirius_edu_city"
             b_headers = {"X-HR-Token": b_data["token"]}
 
-            # Even if they try to query intellect_kokand, they ONLY see sirius_edu_city
             apps = client.get("/api/hr/applications?branch_id=intellect_kokand", headers=b_headers).json()["items"]
             assert len(apps) == 1
             assert apps[0]["branch_id"] == "sirius_edu_city"
 
-            # Branch HR cannot change global bot mode
             assert client.put("/api/hr/settings/mode", json={"mode": "traditional"}, headers=b_headers).status_code == 403
     finally:
         asyncio.run(db.close())

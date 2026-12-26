@@ -11,7 +11,6 @@ LOCALES: dict[str, dict[str, Any]] = {
 
 
 def t(lang: str, key: str, **kwargs: Any) -> str:
-    """Fetch a localized string and format placeholders if provided."""
     bundle = LOCALES.get(lang, uz.TEXTS)
     value = bundle.get(key) or uz.TEXTS.get(key, key)
     if isinstance(value, str) and kwargs:
@@ -20,7 +19,6 @@ def t(lang: str, key: str, **kwargs: Any) -> str:
 
 
 def get_list(lang: str, key: str) -> list[str]:
-    """Fetch a localized list of quick-reply options."""
     bundle = LOCALES.get(lang, uz.TEXTS)
     value = bundle.get(key) or uz.TEXTS.get(key, [])
     return list(value)

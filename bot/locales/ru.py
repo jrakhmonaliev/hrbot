@@ -1,7 +1,4 @@
-"""Russian (Русский) localization for Intellect Uz & Sirius HR Bot."""
-
 TEXTS: dict[str, object] = {
-    # Language & Welcome
     "choose_language": (
         "<b>INTELLECT_UZ &amp; SIRIUS EDUCATION</b>\n"
         "Отдел HR · Официальный бот\n\n"
@@ -55,10 +52,8 @@ TEXTS: dict[str, object] = {
     ),
     "write_custom_answer": "Пожалуйста, напишите ваш ответ текстом:",
 
-    # Progress header
     "progress_header": "Вопрос <b>{current}/{total}</b>   <code>{bar}</code>\n\n",
 
-    # Questions (22 steps)
     "q_position": "На какую должность вы хотите устроиться в <b>{branch}</b>?",
     "q_why_branch": "Почему вы хотите работать именно в <b>{branch}</b>?",
     "q_full_name": "Напишите ваше полное имя и фамилию:\n<i>Например: Алиев Вали Каримович</i>",
@@ -88,7 +83,6 @@ TEXTS: dict[str, object] = {
     "q_expected_salary": "На какую зарплату вы рассчитываете в <b>{branch}</b>?",
     "q_courses": "Какие курсы вы проходили?\n<i>Укажите сертификаты или завершённые курсы:</i>",
 
-    # Quick-reply option lists (clean, no emojis)
     "positions_school": [
         "Учитель / Преподаватель",
         "Воспитатель / Ассистент",
@@ -146,7 +140,6 @@ TEXTS: dict[str, object] = {
     "opts_no_prev_salary": ["Ранее не работал(а)"],
     "opts_no_courses": ["Курсы не проходил(а)"],
 
-    # Validation errors
     "err_text_required": "Пожалуйста, отправьте ответ текстом.",
     "err_too_short": "Ответ слишком короткий. Пожалуйста, напишите чуть подробнее.",
     "err_phone": "Неверный формат номера. Например: <code>+998901234567</code> или нажмите кнопку ниже.",
@@ -155,7 +148,6 @@ TEXTS: dict[str, object] = {
     "err_voice_too_long": "Голосовое сообщение должно быть не длиннее 1 минуты (ваше — {duration} сек). Запишите чуть короче.",
     "err_voice_too_short": "Голосовое сообщение слишком короткое. Расскажите о семье хотя бы несколько секунд.",
 
-    # Review & Submission
     "review_title": "<b>Проверьте вашу анкету</b>\n────────────────────",
     "review_footer": "\nВсё верно? Нажмите <b>Подтвердить и отправить</b>.",
     "submitted_success": (
@@ -168,7 +160,6 @@ TEXTS: dict[str, object] = {
         "Спасибо за проявленный интерес."
     ),
 
-    # Status labels & Applicant notifications
     "status_new": "Новая",
     "status_reviewed": "Просмотрена",
     "status_interview": "Собеседование",
@@ -199,7 +190,6 @@ TEXTS: dict[str, object] = {
         "Желаем успехов в дальнейшей карьере."
     ),
 
-    # Admin Panel
     "admin_denied": "Этот раздел доступен только HR-администраторам.",
     "admin_menu": (
         "<b>HR АДМИН-ПАНЕЛЬ</b>\n"

@@ -13,7 +13,6 @@ from bot.survey import SURVEY_STEPS, calculate_age
 
 
 def export_applications_to_excel(applications: list[dict[str, Any]], lang: str = "uz") -> bytes:
-    """Generate a clean, styled .xlsx workbook of HR applications."""
     wb = Workbook()
     ws = wb.active
     ws.title = "HR Arizalar" if lang == "uz" else "HR Заявки"
@@ -86,7 +85,6 @@ def export_applications_to_excel(applications: list[dict[str, Any]], lang: str =
             if row_idx % 2 == 0:
                 cell.fill = alt_fill
 
-    # Auto-fit column widths within sensible bounds
     for col_idx, header in enumerate(headers, start=1):
         max_len = len(str(header))
         for row_idx in range(2, len(applications) + 2):
