@@ -151,6 +151,7 @@ def test_web_miniapp_and_hr_api(tmp_path: Path) -> None:
         BOT_TOKEN="",
         DB_PATH=tmp_path / "web_test.db",
         UPLOADS_DIR=tmp_path / "voices",
+        PHOTOS_DIR=tmp_path / "photos",
         HR_DASHBOARD_PASSWORD="secret",
     )
     app = create_web_app(db=db, settings=settings, bot=None)
@@ -173,7 +174,10 @@ def test_web_miniapp_and_hr_api(tmp_path: Path) -> None:
                     "answers_json": json.dumps(answers),
                     "voice_duration": "18",
                 },
-                files={"voice_file": ("family.webm", b"fake-audio-bytes", "audio/webm")},
+                files={
+                    "voice_file": ("family.webm", b"fake-audio-bytes", "audio/webm"),
+                    "photo_file": ("profile.jpg", b"fake-image-bytes", "image/jpeg"),
+                },
             )
             assert res.status_code == 200
             created = res.json()
@@ -192,10 +196,15 @@ def test_web_miniapp_and_hr_api(tmp_path: Path) -> None:
             items = list_res.json()["items"]
             assert len(items) == 1
             assert items[0]["has_voice"] is True
+            assert items[0]["has_photo"] is True
 
             voice_res = client.get(f"/api/hr/applications/{app_id}/voice", headers=headers)
             assert voice_res.status_code == 200
             assert voice_res.content == b"fake-audio-bytes"
+
+            photo_res = client.get(f"/api/hr/applications/{app_id}/photo", headers=headers)
+            assert photo_res.status_code == 200
+            assert photo_res.content == b"fake-image-bytes"
 
             mode_res = client.put("/api/hr/settings/mode", json={"mode": "modern"}, headers=headers)
             assert mode_res.status_code == 200

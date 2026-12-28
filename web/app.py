@@ -201,6 +201,7 @@ def create_web_app(
         telegram_username: str = Form(""),
         voice_duration: int = Form(0),
         voice_file: UploadFile | None = File(default=None),
+        photo_file: UploadFile | None = File(default=None),
     ) -> dict[str, Any]:
         branch = get_branch(branch_id)
         if not branch:
@@ -248,6 +249,22 @@ def create_web_app(
                 answers["voice_duration"] = voice_duration
                 answers["family_voice"] = f"Voice ({voice_duration}s)"
 
+        photo_local_path: str | None = None
+        if photo_file is not None:
+            photo_bytes = await photo_file.read()
+            if photo_bytes:
+                if len(photo_bytes) > 10 * 1024 * 1024:
+                    raise HTTPException(status_code=400, detail="Photo is too large (max 10MB)")
+                settings.photos_dir.mkdir(parents=True, exist_ok=True)
+                ext = Path(photo_file.filename or "photo.jpg").suffix.lower()
+                if ext not in (".jpg", ".jpeg", ".png", ".webp", ".heic"):
+                    ext = ".jpg"
+                filename = f"photo_{datetime.now().strftime('%Y%m%d_%H%M%S')}_{secrets.token_hex(4)}{ext}"
+                target = settings.photos_dir / filename
+                target.write_bytes(photo_bytes)
+                photo_local_path = str(target)
+                answers["photo"] = "Photo"
+
         app_id = await db.create_application(
             user_id=telegram_user_id,
             username=telegram_username.lstrip("@") or None,
@@ -257,6 +274,8 @@ def create_web_app(
             voice_file_id=None,
             voice_local_path=voice_local_path,
             voice_duration=voice_duration,
+            photo_file_id=None,
+            photo_local_path=photo_local_path,
             source="miniapp",
         )
 
@@ -368,6 +387,7 @@ def create_web_app(
                     "branch_icon": branch.icon if branch else "•",
                     "age": calculate_age(item["answers"].get("birth_date")),
                     "has_voice": bool(item.get("voice_local_path") or item.get("voice_file_id")),
+                    "has_photo": bool(item.get("photo_local_path") or item.get("photo_file_id")),
                 }
             )
         return {"items": enriched, "count": len(enriched)}
@@ -426,6 +446,30 @@ def create_web_app(
                 return StreamingResponse(buf, media_type="audio/ogg")
 
         raise HTTPException(status_code=404, detail="Voice message not available")
+
+    @app.get("/api/hr/applications/{app_id}/photo")
+    async def hr_get_photo(
+        app_id: int,
+        session: HRSession = Depends(require_hr_session),
+    ) -> Response:
+        item = await db.get_application(app_id)
+        if not item:
+            raise HTTPException(status_code=404, detail="Application not found")
+        if session.branch_id and item["branch_id"] != session.branch_id:
+            raise HTTPException(status_code=403, detail="Forbidden for this branch")
+
+        local_path = item.get("photo_local_path")
+        if local_path and Path(local_path).exists():
+            media_type, _ = mimetypes.guess_type(local_path)
+            return FileResponse(local_path, media_type=media_type or "image/jpeg")
+
+        if bot is not None and item.get("photo_file_id"):
+            tg_file = await bot.get_file(item["photo_file_id"])
+            buf = await bot.download_file(tg_file.file_path)
+            if buf is not None:
+                return StreamingResponse(buf, media_type="image/jpeg")
+
+        raise HTTPException(status_code=404, detail="Photo not available")
 
     @app.put("/api/hr/settings/mode")
     async def hr_set_mode(

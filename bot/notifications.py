@@ -36,12 +36,27 @@ async def dispatch_application_to_hr(
             if target_group and chat_id == target_group:
                 await db.set_hr_message_ref(app["id"], chat_id, sent.message_id)
 
-            voice_caption = f"Ariza #{app['id']} — {app['full_name']} ({app['phone']})"
+            media_caption = f"Ariza #{app['id']} — {app['full_name']} ({app['phone']})"
+            if app.get("photo_file_id"):
+                await bot.send_photo(
+                    chat_id=chat_id,
+                    photo=app["photo_file_id"],
+                    caption=media_caption,
+                    reply_to_message_id=sent.message_id,
+                )
+            elif app.get("photo_local_path") and Path(app["photo_local_path"]).exists():
+                await bot.send_photo(
+                    chat_id=chat_id,
+                    photo=FSInputFile(app["photo_local_path"]),
+                    caption=media_caption,
+                    reply_to_message_id=sent.message_id,
+                )
+
             if app.get("voice_file_id"):
                 await bot.send_voice(
                     chat_id=chat_id,
                     voice=app["voice_file_id"],
-                    caption=voice_caption,
+                    caption=media_caption,
                     reply_to_message_id=sent.message_id,
                 )
             elif app.get("voice_local_path") and Path(app["voice_local_path"]).exists():
@@ -50,14 +65,14 @@ async def dispatch_application_to_hr(
                     await bot.send_voice(
                         chat_id=chat_id,
                         voice=audio_file,
-                        caption=voice_caption,
+                        caption=media_caption,
                         reply_to_message_id=sent.message_id,
                     )
                 except Exception:
                     await bot.send_audio(
                         chat_id=chat_id,
                         audio=audio_file,
-                        caption=voice_caption,
+                        caption=media_caption,
                         reply_to_message_id=sent.message_id,
                     )
         except Exception as exc:

@@ -325,6 +325,37 @@
     }
     .voice-audio { width: 100%; height: 38px; margin-top: 12px; }
 
+    .photo-box {
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 16px;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+    }
+    .photo-box:hover { border-color: #94a3b8; }
+    .photo-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+    .photo-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
     .footer {
       position: fixed;
       left: 0;
@@ -433,7 +464,7 @@
 
     const SECTIONS = [
       {
-        keys: ["__branch__", "position", "why_branch", "full_name", "phone", "address", "birth_date"],
+        keys: ["__branch__", "position", "why_branch", "full_name", "phone", "address", "birth_date", "photo"],
         title: { uz: "Filial va asosiy ma'lumotlar", ru: "Филиал и основные данные" },
         desc: {
           uz: "Intellect_uz va Sirius ta'lim tarmog'i uchun ishga ariza. Javoblaringiz avtomatik saqlanadi.",
@@ -482,6 +513,11 @@
         phoneErr: "Raqamni to'g'ri kiriting (+998901234567)",
         dobErr: "Sanani KK.OO.YYYY formatida kiriting (masalan: 01.01.2000)",
         voiceErr: "Iltimos, ovozli xabar yozing yoki yuklang",
+        photoErr: "Iltimos, rasmiy suratingizni yuklang",
+        photoPickTitle: "Surat yuklash",
+        photoPickSub: "JPG yoki PNG · yuzingiz aniq ko'ringan rasm",
+        photoDoneTitle: "Surat tanlandi",
+        photoChange: "Boshqa rasm tanlash",
         recStartTitle: "Ovozli xabar yozish",
         recStartSub: "1 daqiqagacha · mikrofon tugmasini bosing",
         recActiveSub: "Yozilmoqda · tugatish uchun bosing",
@@ -510,6 +546,11 @@
         phoneErr: "Введите корректный номер (+998901234567)",
         dobErr: "Введите дату в формате ДД.ММ.ГГГГ (например: 01.01.2000)",
         voiceErr: "Пожалуйста, запишите или загрузите голосовое сообщение",
+        photoErr: "Пожалуйста, загрузите вашу фотографию",
+        photoPickTitle: "Загрузить фото",
+        photoPickSub: "JPG или PNG · качественное фото лица",
+        photoDoneTitle: "Фото выбрано",
+        photoChange: "Выбрать другое фото",
         recStartTitle: "Записать голосовое",
         recStartSub: "До 1 минуты · нажмите на микрофон",
         recActiveSub: "Идёт запись · нажмите для остановки",
@@ -528,6 +569,7 @@
     const SVG_MIC = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>`;
     const SVG_STOP = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`;
     const SVG_PHONE = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+    const SVG_CAM = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
 
     const STORAGE_KEY = "intellect_hr_v2_draft";
     const urlParams = new URLSearchParams(window.location.search);
@@ -539,6 +581,8 @@
     let selectedBranchId = "";
     let answers = {};
 
+    let photoFile = null;
+    let photoUrl = null;
     let voiceBlob = null;
     let voiceUrl = null;
     let voiceDuration = 0;
@@ -683,6 +727,9 @@
       } else if (step.input_type === "voice") {
         errText = c.voiceErr;
         control = `<div id="voiceWrap">${renderVoiceBox()}</div>`;
+      } else if (step.input_type === "photo") {
+        errText = c.photoErr;
+        control = `<div id="photoWrap">${renderPhotoBox()}</div>`;
       } else if (step.input_type === "choice") {
         control = `
           <div class="chips">
@@ -712,6 +759,43 @@
           <div class="field-err">${errText}</div>
         </div>
       `;
+    }
+
+    function renderPhotoBox() {
+      const c = COPY[lang];
+      if (photoFile && photoUrl) {
+        return `
+          <label class="photo-box">
+            <img src="${photoUrl}" alt="Photo" class="photo-thumb" />
+            <div>
+              <div class="voice-meta-title">${c.photoDoneTitle}</div>
+              <div class="voice-meta-sub">${esc(photoFile.name)} · ${c.photoChange}</div>
+            </div>
+            <input type="file" accept="image/*" style="display:none;" onchange="pickPhoto(this)" />
+          </label>
+        `;
+      }
+      return `
+        <label class="photo-box">
+          <div class="photo-icon">${SVG_CAM}</div>
+          <div>
+            <div class="voice-meta-title">${c.photoPickTitle}</div>
+            <div class="voice-meta-sub">${c.photoPickSub}</div>
+          </div>
+          <input type="file" accept="image/*" style="display:none;" onchange="pickPhoto(this)" />
+        </label>
+      `;
+    }
+
+    function pickPhoto(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      photoFile = f;
+      if (photoUrl) URL.revokeObjectURL(photoUrl);
+      photoUrl = URL.createObjectURL(f);
+      const w = document.getElementById("photoWrap");
+      if (w) w.innerHTML = renderPhotoBox();
+      clearErr("photo");
     }
 
     function renderVoiceBox() {
@@ -899,6 +983,7 @@
         } else {
           const step = stepsByKey[key];
           if (step.input_type === "voice") valid = !!voiceBlob;
+          else if (step.input_type === "photo") valid = !!photoFile;
           else if (step.input_type === "phone") valid = isValidPhone(answers[key]);
           else if (step.input_type === "date") valid = isValidDob(answers[key]);
           else valid = (answers[key] || "").trim().length >= (step.min_len || 1);
@@ -949,6 +1034,9 @@
         if (voiceBlob) {
           const ext = (voiceBlob.type || "").includes("mp4") ? "m4a" : "webm";
           fd.append("voice_file", voiceBlob, `family_voice.${ext}`);
+        }
+        if (photoFile) {
+          fd.append("photo_file", photoFile, photoFile.name || "photo.jpg");
         }
         const res = await fetch("/api/applications", { method: "POST", body: fd });
         const data = await res.json();

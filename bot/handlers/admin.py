@@ -447,6 +447,7 @@ async def cb_admin_view(callback: CallbackQuery, db: Database, settings: Setting
         return
 
     has_voice = bool(app.get("voice_file_id") or app.get("voice_local_path"))
+    has_photo = bool(app.get("photo_file_id") or app.get("photo_local_path"))
     await callback.message.edit_text(
         format_hr_card(app, lang="uz"),
         reply_markup=admin_detail_keyboard(
@@ -455,8 +456,33 @@ async def cb_admin_view(callback: CallbackQuery, db: Database, settings: Setting
             has_voice=has_voice,
             back_branch=back_branch,
             back_page=back_page,
+            has_photo=has_photo,
         ),
     )
+    await callback.answer()
+
+
+@router.callback_query(F.data.startswith("admin:photo:"))
+async def cb_admin_photo(callback: CallbackQuery, db: Database, settings: Settings) -> None:
+    access = await get_hr_access(callback.from_user.id, db, settings)
+    if not access.is_hr:
+        await callback.answer(t("uz", "admin_denied"), show_alert=True)
+        return
+
+    app_id = int(callback.data.split(":")[2])
+    app = await db.get_application(app_id)
+    if not app or not access.can_access_branch(app["branch_id"]):
+        await callback.answer("Ariza topilmadi", show_alert=True)
+        return
+
+    caption = f"Ariza #{app['id']} — {app['full_name']} ({app['phone']})"
+    if app.get("photo_file_id"):
+        await callback.message.answer_photo(photo=app["photo_file_id"], caption=caption)
+    elif app.get("photo_local_path") and Path(app["photo_local_path"]).exists():
+        await callback.message.answer_photo(photo=FSInputFile(app["photo_local_path"]), caption=caption)
+    else:
+        await callback.answer("Surat topilmadi", show_alert=True)
+        return
     await callback.answer()
 
 
@@ -580,6 +606,7 @@ async def cb_admin_panel_status(
         return
 
     has_voice = bool(updated.get("voice_file_id") or updated.get("voice_local_path"))
+    has_photo = bool(updated.get("photo_file_id") or updated.get("photo_local_path"))
     try:
         await callback.message.edit_text(
             format_hr_card(updated, lang="uz"),
@@ -589,6 +616,7 @@ async def cb_admin_panel_status(
                 has_voice=has_voice,
                 back_branch=back_branch,
                 back_page=back_page,
+                has_photo=has_photo,
             ),
         )
     except TelegramBadRequest:

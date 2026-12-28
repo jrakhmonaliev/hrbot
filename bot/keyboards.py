@@ -272,6 +272,7 @@ def admin_detail_keyboard(
     has_voice: bool,
     back_branch: str,
     back_page: int,
+    has_photo: bool = False,
 ) -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
     statuses = [
@@ -288,10 +289,17 @@ def admin_detail_keyboard(
             callback_data=f"admin_status:{app_id}:{code}:{back_branch}:{back_page}",
         )
     builder.adjust(2, 3)
+    media_buttons: list[InlineKeyboardButton] = []
+    if has_photo:
+        media_buttons.append(
+            InlineKeyboardButton(text="Suratni ko'rish", callback_data=f"admin:photo:{app_id}")
+        )
     if has_voice:
-        builder.row(
+        media_buttons.append(
             InlineKeyboardButton(text="Ovozli xabarni tinglash", callback_data=f"admin:voice:{app_id}")
         )
+    if media_buttons:
+        builder.row(*media_buttons)
     builder.row(
         InlineKeyboardButton(text="← Ro'yxatga qaytish", callback_data=f"admin:list:{back_branch}:{back_page}")
     )

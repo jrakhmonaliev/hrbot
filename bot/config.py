@@ -131,6 +131,7 @@ class Settings(BaseSettings):
 
     db_path: Path = Field(default=Path("data/hr_bot.db"), alias="DB_PATH")
     uploads_dir: Path = Field(default=Path("data/voices"), alias="UPLOADS_DIR")
+    photos_dir: Path = Field(default=Path("data/photos"), alias="PHOTOS_DIR")
     notify_applicant_on_status_change: bool = Field(
         default=True,
         alias="NOTIFY_APPLICANT_ON_STATUS_CHANGE",

@@ -9,7 +9,7 @@ from typing import Any, Literal
 from bot.config import Branch, get_branch
 from bot.locales import get_list, t
 
-InputType = Literal["text", "choice", "choice_or_text", "phone", "date", "voice"]
+InputType = Literal["text", "choice", "choice_or_text", "phone", "date", "voice", "photo"]
 
 
 @dataclass(frozen=True)
@@ -38,6 +38,7 @@ SURVEY_STEPS: tuple[SurveyStep, ...] = (
     SurveyStep("phone", "q_phone", "phone", "Telefon", "Телефон"),
     SurveyStep("address", "q_address", "text", "Manzil (propiska)", "Адрес (прописка)", min_len=3),
     SurveyStep("birth_date", "q_birth_date", "date", "Tug'ilgan sana", "Дата рождения"),
+    SurveyStep("photo", "q_photo", "photo", "Rasmiy surat", "Фотография"),
     SurveyStep("experience", "q_experience", "choice_or_text", "Ish tajribasi", "Опыт работы", options_key="opts_no_experience"),
     SurveyStep("marital_status", "q_marital_status", "choice", "Oilaviy holati", "Семейное положение", options_key="opts_marital"),
     SurveyStep("family_voice", "q_family_voice", "voice", "Oila haqida ovozli xabar", "Голосовое о семье"),
@@ -115,6 +116,8 @@ def format_review_message(answers: dict[str, Any], branch: Branch, lang: str) ->
         if step.key == "family_voice":
             duration = answers.get("voice_duration", 0)
             val_display = f"Ovozli xabar ({duration}s)" if answers.get("voice_file_id") else "—"
+        elif step.key == "photo":
+            val_display = "Yuklangan" if answers.get("photo_file_id") else "—"
         else:
             raw_val = str(answers.get(step.key, "—"))
             val_display = html.escape(raw_val)
@@ -166,6 +169,9 @@ def format_hr_card(app: dict[str, Any], lang: str = "uz") -> str:
         f"<b>O'g'rilik sababi:</b> {esc('why_steal')}",
         f"<b>Yaxshi vs yomon ishchilar:</b> {esc('good_vs_bad_workers')}",
     ]
+
+    if app.get("photo_file_id") or app.get("photo_local_path"):
+        lines.append("\n<i>Rasmiy surat quyida biriktirilgan.</i>")
 
     if app.get("voice_file_id") or app.get("voice_local_path"):
         lines.append(f"\n<i>Oila haqidagi ovozli xabar ({app.get('voice_duration', 0)} soniya) quyida biriktirilgan.</i>")

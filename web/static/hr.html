@@ -570,6 +570,14 @@
       const sm = STATUS_META[app.status] || { label: app.status, cls: "st-new" };
       const a = app.answers || {};
 
+      const photoHtml = app.has_photo
+        ? `<div style="margin:0 0 14px;">
+             <img src="/api/hr/applications/${app.id}/photo?token=${encodeURIComponent(token)}"
+               alt="${esc(app.full_name)}"
+               style="width:112px;height:112px;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block;" />
+           </div>`
+        : "";
+
       const voiceHtml = app.has_voice
         ? `<div style="margin:12px 0;padding:12px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;">
              <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;">Ovozli xabar (${app.voice_duration || 0}s)</div>
@@ -578,7 +586,7 @@
         : "";
 
       const qaHtml = publicConfig.steps.map(step => {
-        if (step.key === "family_voice") return "";
+        if (step.key === "family_voice" || step.key === "photo") return "";
         return `<div class="qa-item"><div class="qa-label">${step.number}. ${esc(step.label_uz)}</div><div class="qa-val">${esc(a[step.key] || "—")}</div></div>`;
       }).join("");
 
@@ -600,6 +608,7 @@
 
         <div style="font-size:12px;font-weight:600;color:var(--muted);">Holat</div>
         <div class="status-actions">${statusBtns}</div>
+        ${photoHtml}
         ${voiceHtml}
 
         <div style="margin:12px 0 18px;">

@@ -9,7 +9,7 @@ RUN uv sync --frozen --no-dev
 
 COPY . .
 
-RUN mkdir -p /app/data/voices
+RUN mkdir -p /app/data/voices /app/data/photos
 
 ENV WEB_HOST=0.0.0.0
 

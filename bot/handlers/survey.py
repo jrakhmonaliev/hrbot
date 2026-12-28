@@ -104,6 +104,7 @@ async def cb_submit_survey(
 
     voice_file_id = answers.get("voice_file_id")
     voice_duration = int(answers.get("voice_duration", 0))
+    photo_file_id = answers.get("photo_file_id")
 
     app_id = await db.create_application(
         user_id=callback.from_user.id,
@@ -113,6 +114,7 @@ async def cb_submit_survey(
         answers=answers,
         voice_file_id=voice_file_id,
         voice_duration=voice_duration,
+        photo_file_id=photo_file_id,
     )
 
     await state.clear()
@@ -200,6 +202,18 @@ async def handle_survey_answer(message: Message, state: FSMContext) -> None:
         answers["voice_file_id"] = message.voice.file_id
         answers["voice_duration"] = duration
         answers[step.key] = f"Voice ({duration}s)"
+
+    elif step.input_type == "photo":
+        file_id: str | None = None
+        if message.photo:
+            file_id = message.photo[-1].file_id
+        elif message.document and (message.document.mime_type or "").startswith("image/"):
+            file_id = message.document.file_id
+        if not file_id:
+            await message.answer(t(lang, "err_photo_required"))
+            return
+        answers["photo_file_id"] = file_id
+        answers[step.key] = "Photo"
 
     else:
         if not text:

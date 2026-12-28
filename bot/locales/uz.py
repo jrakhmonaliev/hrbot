@@ -60,6 +60,7 @@ TEXTS: dict[str, object] = {
     "q_phone": "Telefon raqamingizni yuboring:\n<i>Pastdagi tugmani bosing yoki +998901234567 formatida yozing</i>",
     "q_address": "Doimiy yashash manzilingizni yozing (propiska):",
     "q_birth_date": "Tug'ilgan kuningizni <b>01.01.2000</b> formatda yozing:",
+    "q_photo": "Rasmiy (professional) suratingizni yuboring:\n<i>Yuzingiz aniq ko'ringan, sifatli rasm yuklang</i>",
     "q_experience": "Oldin qaysi korxonalarda va qaysi lavozimda ishlagansiz?\n<i>Agar tajribangiz bo'lmasa, pastdagi tugmani bosing:</i>",
     "q_marital_status": "Oila qurganmisiz?",
     "q_family_voice": (
@@ -147,6 +148,7 @@ TEXTS: dict[str, object] = {
     "err_voice_required": "Iltimos, matn emas, aynan <b>ovozli xabar (voice)</b> yuboring.",
     "err_voice_too_long": "Ovozli xabar 1 daqiqadan oshmasligi kerak (sizniki {duration} soniya). Iltimos, qisqaroq qilib qayta yuboring.",
     "err_voice_too_short": "Ovozli xabar juda qisqa. Iltimos, oilangiz haqida kamida bir necha soniya gapirib yuboring.",
+    "err_photo_required": "Iltimos, rasm (photo) shaklida yuboring.",
 
     "review_title": "<b>Anketangizni tekshiring</b>\n────────────────────",
     "review_footer": "\nHammasi to'g'rimi? Tasdiqlash uchun <b>Tasdiqlash va yuborish</b> tugmasini bosing.",

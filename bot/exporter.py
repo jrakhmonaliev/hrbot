@@ -71,6 +71,9 @@ def export_applications_to_excel(applications: list[dict[str, Any]], lang: str =
                 dur = app.get("voice_duration", 0)
                 has_voice = bool(app.get("voice_file_id") or app.get("voice_local_path"))
                 row_values.append(f"Voice ({dur}s)" if has_voice else "")
+            elif step.key == "photo":
+                has_photo = bool(app.get("photo_file_id") or app.get("photo_local_path"))
+                row_values.append(("Yuklangan" if lang == "uz" else "Да") if has_photo else "")
             else:
                 row_values.append(str(answers.get(step.key, "")))
 

@@ -33,6 +33,8 @@ class Database:
                 voice_file_id TEXT,
                 voice_local_path TEXT,
                 voice_duration INTEGER DEFAULT 0,
+                photo_file_id TEXT,
+                photo_local_path TEXT,
                 source TEXT NOT NULL DEFAULT 'chat',
                 status TEXT NOT NULL DEFAULT 'new',
                 hr_notes TEXT NOT NULL DEFAULT '',
@@ -87,6 +89,8 @@ class Database:
         existing_cols = {row["name"] for row in await cursor.fetchall()}
         migrations = [
             ("voice_local_path", "ALTER TABLE applications ADD COLUMN voice_local_path TEXT"),
+            ("photo_file_id", "ALTER TABLE applications ADD COLUMN photo_file_id TEXT"),
+            ("photo_local_path", "ALTER TABLE applications ADD COLUMN photo_local_path TEXT"),
             ("source", "ALTER TABLE applications ADD COLUMN source TEXT NOT NULL DEFAULT 'chat'"),
             ("hr_notes", "ALTER TABLE applications ADD COLUMN hr_notes TEXT NOT NULL DEFAULT ''"),
         ]
@@ -220,6 +224,8 @@ class Database:
         voice_file_id: str | None = None,
         voice_local_path: str | None = None,
         voice_duration: int = 0,
+        photo_file_id: str | None = None,
+        photo_local_path: str | None = None,
         source: str = "chat",
     ) -> int:
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -228,9 +234,10 @@ class Database:
             INSERT INTO applications (
                 user_id, username, language, branch_id, position, full_name, phone,
                 answers_json, voice_file_id, voice_local_path, voice_duration,
+                photo_file_id, photo_local_path,
                 source, status, hr_notes, created_at, updated_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', '', ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', '', ?, ?)
             """,
             (
                 user_id,
@@ -244,6 +251,8 @@ class Database:
                 voice_file_id,
                 voice_local_path,
                 voice_duration,
+                photo_file_id,
+                photo_local_path,
                 source,
                 now,
                 now,
