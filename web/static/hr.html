@@ -369,7 +369,7 @@
     let currentApps = [];
     let filterBranch = "";
     let filterStatus = "";
-    let currentMode = "both";
+    let currentMode = "modern";
 
     const STATUS_META = {
       new: { label: "Yangi", cls: "st-new" },
@@ -450,8 +450,8 @@
       document.getElementById("topbarTitle").textContent = stats.branch_name ? `HR · ${stats.branch_name}` : "HR Panel";
       document.getElementById("branchPills").classList.toggle("hidden", !!lockedBranchId);
 
-      currentMode = stats.application_mode || "both";
-      ["modern", "traditional", "both"].forEach(m => {
+      currentMode = stats.application_mode || "modern";
+      ["modern", "traditional"].forEach(m => {
         const b = document.getElementById(`mode_${m}`);
         if (b) b.classList.toggle("active", currentMode === m);
       });
@@ -476,7 +476,7 @@
         body: JSON.stringify({ mode }),
       });
       currentMode = mode;
-      ["modern", "traditional", "both"].forEach(m => {
+      ["modern", "traditional"].forEach(m => {
         const b = document.getElementById(`mode_${m}`);
         if (b) b.classList.toggle("active", currentMode === m);
       });

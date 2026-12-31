@@ -294,8 +294,7 @@ async def cb_admin_mode(callback: CallbackQuery, db: Database, settings: Setting
         "<b>Ariza qabul qilish rejimi</b>\n"
         "────────────────────\n\n"
         "• <b>Modern (Mini App)</b> — zamonaviy web-anketa orqali\n"
-        "• <b>An'anaviy (Chat)</b> — Telegram chatda savolma-savol\n"
-        "• <b>Ikkalasi</b> — nomzod o'zi qulay usulni tanlaydi" + webapp_note,
+        "• <b>An'anaviy (Chat)</b> — Telegram chatda savolma-savol" + webapp_note,
         reply_markup=admin_mode_keyboard(mode),
     )
     await callback.answer()
